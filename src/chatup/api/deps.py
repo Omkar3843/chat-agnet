@@ -2,7 +2,10 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from fastapi import Depends, Header, HTTPException, status
+from fastapi import Depends, Header, HTTPException, Request, status
+from psycopg import Connection
+from psycopg.rows import DictRow
+from psycopg_pool import ConnectionPool
 
 
 def require_user_id(
@@ -21,3 +24,11 @@ def shutdown_runtime() -> None:
     return None
 
 UserIdDep = Annotated[str, Depends(require_user_id)]
+
+
+def get_pool(request: Request) -> ConnectionPool[Connection[DictRow]]:
+    """The connection pool created at app startup (see `lifespan` in main.py)."""
+    return request.app.state.pool
+
+
+PoolDep = Annotated[ConnectionPool[Connection[DictRow]], Depends(get_pool)]

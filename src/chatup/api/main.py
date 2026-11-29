@@ -1,13 +1,27 @@
 from __future__ import annotations
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from chatup.api.routers import auth, chat, health, memory, threads
+from chatup.repositories.pool import create_pool
+
+
+@asynccontextmanager
+async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+    pool = create_pool()
+    application.state.pool = pool
+    try:
+        yield
+    finally:
+        pool.close()
 
 
 def create_app() -> FastAPI:
-    application = FastAPI(title="ChatUp API", version="0.1.0")
+    application = FastAPI(title="ChatUp API", version="0.1.0", lifespan=lifespan)
     application.add_middleware(
         CORSMiddleware,
         allow_origins=["*"],
