@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     postgres_pool_max_size: int = 8
     postgres_pool_open: bool = True
 
+    openai_api_key: str
+    openai_chat_model: str
+
     @property
     def database_url(self) -> str:
         user = quote(self.postgres_user, safe="")

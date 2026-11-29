@@ -93,3 +93,17 @@ def touch_thread(pool: ConnectionPool, thread_id: str) -> None:
             "UPDATE chatup_threads SET updated_at = now() WHERE thread_id = %s",
             (thread_id,),
         )
+
+
+def thread_belongs_to_user(pool: ConnectionPool, user_id: str, thread_id:str) -> None:
+    with pool.connection() as conn:
+        row = conn.execute(
+            """
+            SELECT 1
+            FROM chatup_threads
+            WHERE thread_id = %s AND user_id = %s
+            """,
+            (thread_id, user_id),
+        ).fetchone()
+    return row is not None
+

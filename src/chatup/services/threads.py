@@ -12,6 +12,7 @@ from chatup.repositories.threads import (
     ensure_thread,
     list_threads,
     update_thread_title,
+    thread_belongs_to_user,
 )
 
 
@@ -63,3 +64,9 @@ def update_thread_for_user(
     if thread is None:
         raise ThreadNotFoundError(thread_id)
     return thread
+
+
+def assert_thread_belongs_to_user (pool: ConnectionPool[Connection[DictRow]], user_id: str, thread_id: str) -> None:
+    """Return the users thread or None if it doesn't exist or isn't theirs."""
+    if not thread_belongs_to_user(pool, user_id, thread_id):
+        raise ThreadNotFoundError(thread_id)
